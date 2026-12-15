@@ -879,6 +879,12 @@
               <div class="drow"><span class="dk">Pixel Ratio</span><span class="dv" id="dDpr">—</span></div>
               <div class="drow"><span class="dk">Timezone</span><span class="dv" id="dTz">—</span></div>
               <div class="drow"><span class="dk">Host</span><span class="dv" id="dHost">—</span></div>
+              <div class="drow"><span class="dk">Colo</span><span class="dv" id="dColo">—</span></div>
+              <div class="drow"><span class="dk">Ray</span><span class="dv" id="dRay">—</span></div>
+              <div class="drow"><span class="dk">Protocol</span><span class="dv" id="dProto">—</span></div>
+              <div class="drow"><span class="dk">TLS</span><span class="dv" id="dTls">—</span></div>
+              <div class="drow"><span class="dk">Key Exchange</span><span class="dv" id="dKex">—</span></div>
+              <div class="drow"><span class="dk">Location</span><span class="dv" id="dLoc">—</span></div>
               <div class="drow"><span class="dk">Cookies</span><span class="dv" id="dCookies">—</span></div>
               <div class="drow"><span class="dk">Java</span><span class="dv" id="dJava">DISABLED</span></div>
               <div class="drow"><span class="dk">WebGL</span><span class="dv" id="dWebgl">—</span></div>
@@ -1325,13 +1331,29 @@
             const bucket = ip.indexOf(":") >= 0 ? v6 : v4;
             if (bucket.indexOf(ip) === -1) { bucket.push(ip); render(); }
           }
-          function grab(url) {
+          function showVisit(t, ray) {
+            const kv = {};
+            t.split("\n").forEach(function (line) {
+              const i = line.indexOf("=");
+              if (i > 0) kv[line.slice(0, i)] = line.slice(i + 1).trim();
+            });
+            set("dColo", kv.colo || "—");
+            set("dRay", ray || "—");
+            set("dProto", kv.http ? kv.http.toUpperCase() : "—");
+            set("dTls", kv.tls || "—");
+            set("dKex", kv.kex || "—");
+            set("dLoc", kv.loc || "—");
+            const kex = document.getElementById("dKex");
+            if (kex && /mlkem|kyber/i.test(kv.kex || "")) kex.classList.add("ok");
+          }
+          function grab(url, visit) {
+            let ray = null;
             fetch(url, { cache: "no-store" })
-              .then(function (r) { return r.ok ? r.text() : Promise.reject(); })
-              .then(function (t) { classify(parseIp(t)); })
+              .then(function (r) { ray = r.headers.get("cf-ray"); return r.ok ? r.text() : Promise.reject(); })
+              .then(function (t) { if (visit) showVisit(t, ray); classify(parseIp(t)); })
               .catch(function () {});
           }
-          grab("/cdn-cgi/trace");
+          grab("/cdn-cgi/trace", true);
           grab("https://4.cicku.me/cdn-cgi/trace");
           grab("https://6.cicku.me/cdn-cgi/trace");
           setTimeout(function () {
