@@ -606,12 +606,12 @@
 
       .diag-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
         gap: 0 clamp(16px, 3vw, 40px);
       }
       .diag-grid .drow {
         display: grid;
-        grid-template-columns: minmax(96px, 46%) 1fr;
+        grid-template-columns: auto minmax(0, 1fr);
         gap: 10px;
         padding: 5px 0;
         font-size: 11.5px;
@@ -622,11 +622,12 @@
         text-transform: uppercase;
         letter-spacing: 0.08em;
         font-size: 10.5px;
+        white-space: nowrap;
       }
       .diag-grid .dv {
         color: var(--foreground);
         text-align: right;
-        word-break: break-all;
+        overflow-wrap: anywhere;
         font-variant-numeric: tabular-nums;
       }
       .diag-grid .dv#dIp, .diag-grid .dv#dRtcIp { white-space: pre-line; }
