@@ -630,7 +630,10 @@
         overflow-wrap: anywhere;
         font-variant-numeric: tabular-nums;
       }
-      .diag-grid .dv#dIp, .diag-grid .dv#dRtcIp { white-space: pre-line; }
+      .diag-grid .drow.ips { display: flow-root; }
+      .diag-grid .ips .dk { float: left; position: relative; top: 2px; margin-right: 10px; }
+      .diag-grid .ips .dv { display: block; white-space: pre-line; }
+      .diag-grid .ips .dv span { display: inline-block; max-width: 100%; }
       .diag-grid .dv.ok { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
       .diag-grid .dv.ok::before {
         content: "";
@@ -871,8 +874,8 @@
             <div class="diag-grid">
               <div class="drow"><span class="dk">Platform</span><span class="dv" id="dPlatform">—</span></div>
               <div class="drow"><span class="dk">Language</span><span class="dv" id="dLang">—</span></div>
-              <div class="drow"><span class="dk">IP Address</span><span class="dv" id="dIp">—</span></div>
-              <div class="drow"><span class="dk">WebRTC IP</span><span class="dv" id="dRtcIp">—</span></div>
+              <div class="drow ips"><span class="dk">IP Address</span><span class="dv" id="dIp">—</span></div>
+              <div class="drow ips"><span class="dk">WebRTC IP</span><span class="dv" id="dRtcIp">—</span></div>
               <div class="drow"><span class="dk">Memory</span><span class="dv" id="dMem">—</span></div>
               <div class="drow"><span class="dk">Cores</span><span class="dv" id="dCores">—</span></div>
               <div class="drow"><span class="dk">Uptime</span><span class="dv" id="dUptime">—</span></div>
@@ -1301,6 +1304,14 @@
         const tz = detectTz();
         const client = detectClient();
         const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        const setLines = (id, list) => {
+          const e = document.getElementById(id);
+          if (e) e.replaceChildren(...list.flatMap((v, i) => {
+            const line = document.createElement("span");
+            line.textContent = v;
+            return i ? ["\n", line] : [line];
+          }));
+        };
 
         set("sysClient", client);
         set("sysViewport", vw + "x" + vh);
@@ -1324,7 +1335,7 @@
           function render() {
             const list = v4.concat(v6);
             if (!list.length) return;
-            set("dIp", list.join("\n"));
+            setLines("dIp", list);
             knownIps.clear();
             list.forEach(function (x) { knownIps.add(x); });
             rtcRefresh();
@@ -1392,7 +1403,7 @@
             const extra = found.filter(function (x) {
               return !knownIps.has(x) && !/\.local$/i.test(x);
             });
-            if (extra.length) set("dRtcIp", extra.join("\n"));
+            if (extra.length) setLines("dRtcIp", extra);
             else if (found.length) set("dRtcIp", "—");
           }
           rtcRefresh = render;
