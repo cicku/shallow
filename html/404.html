@@ -1067,6 +1067,7 @@
             float v = mix(n, folds, 0.55);
             v = smoothstep(0.08, 0.92, v);
             v = pow(v, 1.25);
+            v *= smoothstep(20.0, 150.0, uRes.y - frag.y);
 
             float bw = step(bayer8(frag), v);
             gl_FragColor = vec4(mix(uBg, uInk, bw), 1.0);
