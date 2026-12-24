@@ -675,7 +675,12 @@
           padding-bottom: clamp(24px, 3vw, 36px);
         }
         .footer-bottom { border-right: 0; }
-        .link-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .link-cols { grid-template-columns: auto auto; gap: 20px clamp(20px, 6vw, 48px); }
+        .link-cols > :first-child { grid-row: span 2; }
+      }
+      @media (max-width: 340px) {
+        .link-cols { grid-template-columns: minmax(0, 1fr); }
+        .link-cols > :first-child { grid-row: auto; }
         .link-cols a { white-space: normal; }
       }
       @media (max-width: 480px) {
@@ -759,6 +764,7 @@
           <div class="nav-dd-menu">
             <a href="https://containers.cloudflare.com/">Cloudflare Containers</a>
             <a href="https://agents.cloudflare.com/">Cloudflare Agents</a>
+            <a href="https://docs.f5.com/">F5 Docs</a>
           </div>
         </div>
       </nav>
@@ -848,6 +854,7 @@
                 <ul>
                   <li><a href="https://containers.cloudflare.com/">Cloudflare Containers</a></li>
                   <li><a href="https://agents.cloudflare.com/">Cloudflare Agents</a></li>
+                  <li><a href="https://docs.f5.com/">F5 Docs</a></li>
                 </ul>
               </div>
               <div>
