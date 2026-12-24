@@ -109,7 +109,8 @@
         user-select: none;
       }
       .corner span {
-        text-align: center;
+        display: flex;
+        justify-content: center;
         transition: opacity 260ms ease, color 260ms ease, transform 260ms ease;
         will-change: opacity, transform;
       }
@@ -120,11 +121,16 @@
       .corner span.hot {
         text-shadow: 0 0 5px color-mix(in oklch, var(--foreground) 45%, transparent);
       }
-      .corner.tl { top: 8px; left: 8px; }
-      .corner.tr { top: 8px; right: 8px; }
-      .corner.bl { bottom: 8px; left: 8px; }
-      .corner.br { bottom: 8px; right: 8px; }
-      .corner.bl, .corner.br { transition: bottom 120ms linear; }
+      .corner { --off: 8px; }
+      .corner.tl, .corner.tr { top: var(--off); }
+      .corner.bl, .corner.br { bottom: calc(var(--bar, 0px) + var(--off)); transition: bottom 120ms linear; }
+      .corner.tl, .corner.bl { left: var(--off); }
+      .corner.tr, .corner.br { right: var(--off); }
+      @media (max-width: 639px) {
+        .corner { --off: 0px; width: clamp(20px, 5vw, 56px); grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        .corner span:nth-child(3n + 1) { justify-content: flex-start; }
+        .corner span:nth-child(3n) { justify-content: flex-end; }
+      }
       @media (max-width: 540px) {
         .corner { font-size: 10px; opacity: 0.3; }
       }
@@ -634,9 +640,9 @@
       .diag-grid .ips .dk { float: left; position: relative; top: 2px; margin-right: 10px; }
       .diag-grid .ips .dv { display: block; white-space: pre-line; }
       .diag-grid .ips .dv span { display: inline-block; max-width: 100%; }
-      .diag-grid .dv.ok { display: inline-flex; align-items: center; gap: 6px; justify-content: flex-end; }
+      .diag-grid .dv.ok { display: inline-flex; align-items: baseline; gap: 6px; justify-content: flex-end; }
       .diag-grid .dv.ok::before {
-        content: "";
+        content: ""; flex: none; position: relative; top: -1px;
         width: 6px; height: 6px; border-radius: 50%;
         background: var(--status-ok); box-shadow: 0 0 5px var(--status-ok);
       }
@@ -884,6 +890,8 @@
               <div class="drow"><span class="dk">TLS</span><span class="dv" id="dTls">—</span></div>
               <div class="drow"><span class="dk">Key Exchange</span><span class="dv" id="dKex">—</span></div>
               <div class="drow"><span class="dk">Location</span><span class="dv" id="dLoc">—</span></div>
+              <div class="drow"><span class="dk">Edge RTT</span><span class="dv" id="dEdge">—</span></div>
+              <div class="drow"><span class="dk">ECH</span><span class="dv" id="dEch">—</span></div>
               <div class="drow"><span class="dk">Cookies</span><span class="dv" id="dCookies">—</span></div>
               <div class="drow"><span class="dk">Java</span><span class="dv" id="dJava">DISABLED</span></div>
               <div class="drow"><span class="dk">WebGL</span><span class="dv" id="dWebgl">—</span></div>
@@ -892,12 +900,15 @@
               <div class="drow"><span class="dk">Local Storage</span><span class="dv" id="dLocal">—</span></div>
               <div class="drow"><span class="dk">Session Storage</span><span class="dv" id="dSession">—</span></div>
               <div class="drow"><span class="dk">IndexedDB</span><span class="dv" id="dIdb">—</span></div>
+              <div class="drow"><span class="dk">Passkeys</span><span class="dv" id="dPasskeys">—</span></div>
               <div class="drow"><span class="dk">Stat</span><span class="dv ok" id="dStat">ONLINE</span></div>
               <div class="drow"><span class="dk">Downlink</span><span class="dv" id="dDownlink">—</span></div>
               <div class="drow"><span class="dk">RTT</span><span class="dv" id="dRtt">—</span></div>
               <div class="drow"><span class="dk">Save Data</span><span class="dv" id="dSaveData">—</span></div>
               <div class="drow"><span class="dk">Page Load</span><span class="dv" id="dLoad">—</span></div>
+              <div class="drow"><span class="dk">LCP</span><span class="dv" id="dLcp">—</span></div>
               <div class="drow"><span class="dk">Do Not Track</span><span class="dv" id="dDnt">—</span></div>
+              <div class="drow"><span class="dk">GPC</span><span class="dv" id="dGpc">—</span></div>
               <div class="drow"><span class="dk">Ad Block</span><span class="dv" id="dAdblock">—</span></div>
               <div class="drow"><span class="dk">GPU</span><span class="dv" id="dGpu">—</span></div>
               <div class="drow"><span class="dk">Languages</span><span class="dv" id="dLangs">—</span></div>
@@ -1353,6 +1364,11 @@
             set("dLoc", kv.loc || "—");
             const kex = document.getElementById("dKex");
             if (kex && /mlkem|kyber/i.test(kv.kex || "")) kex.classList.add("ok");
+            const ech = document.getElementById("dEch");
+            ech.textContent = kv.sni === "encrypted" ? "ON" : kv.sni ? "OFF" : "—";
+            ech.classList.toggle("ok", kv.sni === "encrypted");
+            const seen = performance.getEntriesByName(new URL("/cdn-cgi/trace", location.href).href).at(-1);
+            if (seen && seen.requestStart > 0) set("dEdge", Math.max(1, Math.round(seen.responseStart - seen.requestStart)) + " ms");
           }
           function grab(url, visit) {
             let ray = null;
@@ -1450,6 +1466,17 @@
         set("dRtt", conn.rtt != null ? conn.rtt + " ms" : "—");
         set("dSaveData", conn.saveData != null ? (conn.saveData ? "ON" : "OFF") : "—");
         set("dDnt", detectDnt());
+        set("dGpc", navigator.globalPrivacyControl == null ? "—" : navigator.globalPrivacyControl ? "ON" : "OFF");
+        (function () {
+          const key = window.PublicKeyCredential;
+          if (!key) return set("dPasskeys", "UNSUPPORTED");
+          const KINDS = [["userVerifyingPlatformAuthenticator", "DEVICE"], ["hybridTransport", "PHONE"], ["conditionalGet", "AUTOFILL"]];
+          const asked = key.getClientCapabilities ? key.getClientCapabilities() : key.isUserVerifyingPlatformAuthenticatorAvailable().then((yes) => ({ userVerifyingPlatformAuthenticator: yes }));
+          asked.then((can) => set("dPasskeys", KINDS.filter(([kind]) => can[kind]).map(([, name]) => name).join(" · ") || "SUPPORTED")).catch(() => {});
+        })();
+        if (window.PerformanceObserver && (PerformanceObserver.supportedEntryTypes || []).includes("largest-contentful-paint")) {
+          new PerformanceObserver((list) => set("dLcp", Math.round(list.getEntries().at(-1).startTime) + " ms")).observe({ type: "largest-contentful-paint", buffered: true });
+        }
         set("dGpu", detectGpu() || "MASKED");
         set("dLangs", (navigator.languages && navigator.languages.length ? navigator.languages.join(", ") : navigator.language) || "—");
         setTimeout(function () {
@@ -1639,7 +1666,7 @@
       })();
 
       (function () {
-        const footer = document.getElementById("footer");
+        const blocks = Array.from(document.querySelectorAll(".hero > *, #footer"));
         const panels = Array.from(document.querySelectorAll(".sys"));
         const bg = document.getElementById("bg");
         const marquee = document.querySelector(".marquee");
@@ -1656,28 +1683,24 @@
           if (marquee && bl && br) {
             const barTop = marquee.getBoundingClientRect().top;
             const vh = window.innerHeight;
-            const b = barTop < vh ? vh - barTop + 8 + "px" : "";
-            bl.style.bottom = b;
-            br.style.bottom = b;
+            const bar = Math.max(0, vh - barTop) + "px";
+            for (const el of [bl, br]) el.style.setProperty("--bar", bar);
           }
-          if (footer && panels.length) {
-            const fTop = footer.getBoundingClientRect().top;
-            let band = 0;
-            panels.forEach(function (p) {
-              const was = p.classList.contains("hud-hidden");
-              p.classList.remove("hud-hidden");
-              band = Math.max(band, p.getBoundingClientRect().bottom);
-              if (was) p.classList.add("hud-hidden");
+          panels.forEach(function (p) {
+            const box = p.getBoundingClientRect();
+            const hide = blocks.some(function (b) {
+              const r = b.getBoundingClientRect();
+              return r.left < box.right + 12 && r.right > box.left - 12 && r.top < box.bottom + 12 && r.bottom > box.top - 12;
             });
-            const hide = fTop < band + 12;
-            panels.forEach(function (p) { p.classList.toggle("hud-hidden", hide); });
-          }
+            p.classList.toggle("hud-hidden", hide);
+          });
         }
         window.addEventListener("scroll", function () {
           if (raf) return; raf = true; requestAnimationFrame(update);
         }, { passive: true });
         window.addEventListener("resize", update, { passive: true });
         update();
+        document.fonts?.ready.then(update);
       })();
 
       (function () {
