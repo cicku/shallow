@@ -1,6 +1,6 @@
 /*  TL;DR: vmovsd replaces fstpl
 
-    On the basis of libmvec mathlib introduced in glibc 2.22 onwards,
+    On the basis of libmvec mathlib introduced in glibc 2.22 onward,
     there is support for new CPU instructions like SSE4.2/AVX2
     you can generate the assembler code via (required GCC 4.8+):
 

@@ -24,7 +24,7 @@
     cloudflared_tunnel_token: ""
 
   tasks:
-    - name: Synchronise the pacman package database
+    - name: Synchronize the pacman package database
       community.general.pacman:
         update_cache: true
 
@@ -42,7 +42,7 @@
       community.general.timezone:
         name: "{{ system_timezone }}"
 
-    - name: Enable network time synchronisation (systemd-timesyncd)
+    - name: Enable network time synchronization (systemd-timesyncd)
       service:
         name: systemd-timesyncd.service
         state: started

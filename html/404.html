@@ -520,7 +520,8 @@
         grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
         grid-template-areas:
           "about diag"
-          "bottom diag";
+          "bottom diag"
+          "copy copy";
         column-gap: clamp(24px, 4vw, 56px);
         row-gap: 0;
         border: 1px solid var(--hairline);
@@ -645,7 +646,10 @@
       .legal a:hover,
       .legal button:hover { color: var(--foreground); }
       .copyright {
-        margin-top: 14px;
+        grid-area: copy;
+        border-top: 1px solid var(--hairline);
+        padding: 14px clamp(24px, 3vw, 36px);
+        text-align: right;
         color: var(--subtle);
         font-size: 12px;
       }
@@ -707,7 +711,7 @@
       @media (max-width: 860px) {
         .footer-grid {
           grid-template-columns: minmax(0, 1fr);
-          grid-template-areas: "about" "diag" "bottom";
+          grid-template-areas: "about" "diag" "bottom" "copy";
         }
         .footer-about {
           border-right: 0;
@@ -1028,8 +1032,8 @@
               <a href="#">Privacy Policy</a>
               <a href="https://status.cicku.me/terms">Terms of Service</a>
             </div>
-            <div class="copyright">CICKU © 2026</div>
           </div>
+          <div class="copyright">CICKU © <span id="year">2026</span></div>
         </div>
       </footer>
 
@@ -1358,6 +1362,7 @@
         const tz = detectTz();
         const client = detectClient();
         const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+        set("year", new Date().getUTCFullYear());
         const setLines = (id, list) => {
           const e = document.getElementById(id);
           if (e) e.replaceChildren(...list.flatMap((v, i) => {
