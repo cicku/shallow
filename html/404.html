@@ -60,6 +60,8 @@
         --status-ok: #4f7a5b;
         --badge-a: #e59a5b;
         --badge-b: #bd6630;
+        --ball-a: #d2525c;
+        --ball-b: #9c2733;
         --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco,
           Consolas, "Liberation Mono", "Courier New", monospace;
       }
@@ -79,6 +81,8 @@
         --status-ok: #8a9a6a;
         --badge-a: #d4a574;
         --badge-b: #8b5e3c;
+        --ball-a: #cf6a76;
+        --ball-b: #8a2f3d;
       }
 
       * {
@@ -582,13 +586,13 @@
         margin-top: 28px;
         padding-top: 22px;
         border-top: 1px solid var(--hairline);
-        display: flex;
+        display: grid;
+        grid-template-columns: minmax(max-content, 1fr) minmax(0, max-content);
         align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
+        gap: 8px 16px;
       }
       .trust {
+        justify-self: start;
         display: inline-flex;
         align-items: center;
         gap: 10px;
@@ -723,6 +727,10 @@
       }
       @media (max-width: 480px) {
         .diag-grid { grid-template-columns: minmax(0, 1fr); }
+      }
+      @media (max-width: 345px) {
+        .footer-meta { grid-template-columns: minmax(0, 1fr); row-gap: 4px; }
+        .ops { margin: 0 0 8px 34px; white-space: nowrap; }
       }
 
       .marquee {
@@ -992,7 +1000,25 @@
                 </span>
                 <span data-scramble>Cloudflare</span>
               </a>
-              <a class="ops" href="https://status.cicku.me" id="opsLink" target="_blank" rel="noopener">
+              <a class="ops" href="https://status.cicku.me" target="_blank" rel="noopener">
+                <span data-scramble>Service status</span>
+              </a>
+              <a class="trust" href="https://www.f5.com/products/distributed-cloud-services">
+                <span class="badge" aria-hidden="true">
+                  <svg viewBox="0 0 32 32">
+                    <defs>
+                      <linearGradient id="f5Ball" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0" stop-color="var(--ball-a)" />
+                        <stop offset="1" stop-color="var(--ball-b)" />
+                      </linearGradient>
+                    </defs>
+                    <circle cx="16" cy="16" r="12.5" fill="url(#f5Ball)" />
+                    <path d="M17 8.2C12.6 7 9.8 8.8 9.8 12.7H8V14.7H9.8V22L8.2 22.4V23.6H14.8V22.4L12.7 22V14.7H15.8V12.7H12.7C12.7 10.2 13.8 9.5 16.6 10.1ZM25 8.4H18.6L17.6 15.8C20.9 14.9 22.3 16 22.3 18.3C22.3 20.8 20.4 21.8 17.6 21.2L17.2 23C21.9 24.2 25.2 22.2 25.2 18.1C25.2 14.8 23 13.1 20 13.4L20.3 10.8H24.7Z" fill="#fff" />
+                  </svg>
+                </span>
+                <span data-scramble>F5 XC</span>
+              </a>
+              <a class="ops" href="https://status.cicku.me" target="_blank" rel="noopener">
                 <span data-scramble>Service status</span>
               </a>
             </div>
