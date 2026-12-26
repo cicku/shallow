@@ -53,8 +53,8 @@
         --primary: #1f1a16;
         --primary-foreground: #f7f5f1;
         --border: #1f1a16;
-        --muted: rgba(31, 26, 22, 0.64);
-        --subtle: rgba(31, 26, 22, 0.4);
+        --muted: rgba(31, 26, 22, 0.74);
+        --subtle: rgba(31, 26, 22, 0.64);
         --hairline: rgba(31, 26, 22, 0.14);
         --accent: #9d5248;
         --status-ok: #4f7a5b;
@@ -72,8 +72,8 @@
         --primary: #ede4d3;
         --primary-foreground: #1a0a0d;
         --border: rgba(237, 228, 211, 0.5);
-        --muted: rgba(237, 228, 211, 0.66);
-        --subtle: rgba(237, 228, 211, 0.42);
+        --muted: rgba(237, 228, 211, 0.76);
+        --subtle: rgba(237, 228, 211, 0.6);
         --hairline: rgba(237, 228, 211, 0.14);
         --accent: #b8516a;
         --status-ok: #8a9a6a;
@@ -955,7 +955,6 @@
               <div class="drow"><span class="dk">Key Exchange</span><span class="dv" id="dKex">—</span></div>
               <div class="drow"><span class="dk">Location</span><span class="dv" id="dLoc">—</span></div>
               <div class="drow"><span class="dk">Edge RTT</span><span class="dv" id="dEdge">—</span></div>
-              <div class="drow"><span class="dk">ECH</span><span class="dv" id="dEch">—</span></div>
               <div class="drow"><span class="dk">Cookies</span><span class="dv" id="dCookies">—</span></div>
               <div class="drow"><span class="dk">Java</span><span class="dv" id="dJava">DISABLED</span></div>
               <div class="drow"><span class="dk">WebGL</span><span class="dv" id="dWebgl">—</span></div>
@@ -1010,7 +1009,7 @@
               <button type="button">Cookie Settings</button>
               <a href="#">Cookie Notice</a>
               <a href="#">Privacy Policy</a>
-              <a href="#">Terms of Service</a>
+              <a href="https://status.cicku.me/terms">Terms of Service</a>
             </div>
             <div class="copyright">CICKU © 2026</div>
           </div>
@@ -1283,7 +1282,7 @@
           cb(blocked);
         }, 120);
       }
-      function detectFonts() {
+      function detectFonts(done) {
         const bases = ["monospace", "sans-serif", "serif"];
         const test = "mmmmmmmmmmlli WWWeeegg 0123456789";
         const list = [
@@ -1318,18 +1317,22 @@
           bh[bases[i]] = span.offsetHeight;
         }
         const detected = [];
-        for (let i = 0; i < list.length; i++) {
-          for (let j = 0; j < bases.length; j++) {
-            const b = bases[j];
-            span.style.fontFamily = '"' + list[i] + '",' + b;
-            if (span.offsetWidth !== bw[b] || span.offsetHeight !== bh[b]) {
-              detected.push(list[i]);
-              break;
+        let i = 0;
+        const part = () => {
+          for (const until = performance.now() + 25; i < list.length && performance.now() < until; i++) {
+            for (const b of bases) {
+              span.style.fontFamily = '"' + list[i] + '",' + b;
+              if (span.offsetWidth !== bw[b] || span.offsetHeight !== bh[b]) {
+                detected.push(list[i]);
+                break;
+              }
             }
           }
-        }
-        document.body.removeChild(span);
-        return detected;
+          if (i < list.length) return setTimeout(part, 1);
+          span.remove();
+          done(detected);
+        };
+        part();
       }
       (function () {
         const vw = window.innerWidth, vh = window.innerHeight;
@@ -1393,22 +1396,20 @@
             set("dLoc", kv.loc || "—");
             const kex = document.getElementById("dKex");
             if (kex && /mlkem|kyber/i.test(kv.kex || "")) kex.classList.add("ok");
-            const ech = document.getElementById("dEch");
-            ech.textContent = kv.sni === "encrypted" ? "ON" : kv.sni ? "OFF" : "—";
-            ech.classList.toggle("ok", kv.sni === "encrypted");
             const seen = performance.getEntriesByName(new URL("/cdn-cgi/trace", location.href).href).at(-1);
             if (seen && seen.requestStart > 0) set("dEdge", Math.max(1, Math.round(seen.responseStart - seen.requestStart)) + " ms");
           }
           function grab(url, visit) {
             let ray = null;
-            fetch(url, { cache: "no-store" })
+            return fetch(url, { cache: "no-store" })
               .then(function (r) { ray = r.headers.get("cf-ray"); return r.ok ? r.text() : Promise.reject(); })
               .then(function (t) { if (visit) showVisit(t, ray); classify(parseIp(t)); })
               .catch(function () {});
           }
-          grab("/cdn-cgi/trace", true);
-          grab("https://4.cicku.me/cdn-cgi/trace");
-          grab("https://6.cicku.me/cdn-cgi/trace");
+          grab("/cdn-cgi/trace", true).then(function () {
+            if (!v4.length) grab("https://4.cicku.me/cdn-cgi/trace");
+            if (!v6.length) grab("https://6.cicku.me/cdn-cgi/trace");
+          });
           setTimeout(function () {
             if (!v4.length && !v6.length) set("dIp", "UNAVAILABLE");
           }, 5000);
@@ -1511,9 +1512,10 @@
         setTimeout(function () {
           const fEl = document.getElementById("dFonts");
           if (!fEl) return;
-          const f = detectFonts();
-          fEl.textContent = f.length + " detected";
-          if (f.length) fEl.title = f.join(", ");
+          detectFonts((f) => {
+            fEl.textContent = f.length + " detected";
+            if (f.length) fEl.title = f.join(", ");
+          });
         }, 60);
 
         function setLoad() {
